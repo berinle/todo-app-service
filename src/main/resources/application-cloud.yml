@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: todo-app
+  
+  # Cloud Foundry will automatically bind database service if available
+  # Otherwise, H2 will be used as fallback
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  
+  # DevTools Remote Configuration
+  devtools:
+    remote:
+      secret: ${DEVTOOLS_SECRET:my-secret-key}
+      context-path: /.~~spring-boot!~
+      restart:
+        enabled: true
+      livereload:
+        enabled: true
+        port: 35729
+
+server:
+  # Allow devtools remote access
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,refresh
+  endpoint:
+    health:
+      show-details: when-authorized
+    refresh:
+      enabled: true
+  server:
+    port: 8080
+
+# Enable Spring Cloud refresh functionality
+spring.cloud.refresh.enabled: true
+
+logging:
+  level:
+    com.example.todoapp: INFO
+    org.springframework: WARN
+    org.hibernate: WARN
+    org.springframework.boot.devtools: DEBUG
