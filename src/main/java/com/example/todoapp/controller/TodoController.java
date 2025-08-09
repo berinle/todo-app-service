@@ -16,7 +16,6 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 @RestController
 @RequestMapping("/api/todos")
 @CrossOrigin(origins = "*")
-@RefreshScope
 public class TodoController {
     
     private final TodoService todoService;
@@ -110,5 +109,15 @@ public class TodoController {
                             .orElse(ResponseEntity.notFound().build());
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/devtools/ping")
+    public ResponseEntity<Map<String, String>> devtoolsPing() {
+        return ResponseEntity.ok(Map.of("version", "v2"));
+    }
+
+    @GetMapping("/devtools/ping2")
+    public ResponseEntity<Map<String, String>> devtoolsPing2() {
+        return ResponseEntity.ok(Map.of("message", "pong"));
     }
 }

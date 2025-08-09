@@ -9,16 +9,17 @@ spring:
       ddl-auto: update
     show-sql: false
   
-  # DevTools Remote Configuration
+  # DevTools Remote Configuration for Cloud Foundry
   devtools:
     remote:
-      secret: ${DEVTOOLS_SECRET:my-secret-key}
+      secret: ${SPRING_DEVTOOLS_REMOTE_SECRET:my-secret-key}
       context-path: /.~~spring-boot!~
-      restart:
-        enabled: true
-      livereload:
-        enabled: true
-        port: 35729
+    restart:
+      enabled: true
+      exclude: "META-INF/maven/**,META-INF/resources/**,resources/**,static/**,public/**,templates/**"
+    livereload:
+      enabled: true
+      port: 35729
 
 server:
   # Allow devtools remote access

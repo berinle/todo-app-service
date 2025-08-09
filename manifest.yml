@@ -9,4 +9,6 @@ applications:
   env:
     SPRING_PROFILES_ACTIVE: cloud
     JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 17.+ } }'
-    DEVTOOLS_SECRET: my-secret-key
+    SPRING_DEVTOOLS_REMOTE_SECRET: my-secret-key
+    # Enable remote debugging for DevTools
+    JAVA_OPTS: "-Dspring.devtools.restart.enabled=true -Dspring.devtools.livereload.enabled=true"
