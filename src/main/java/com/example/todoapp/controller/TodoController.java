@@ -113,11 +113,7 @@ public class TodoController {
 
     @GetMapping("/devtools/ping")
     public ResponseEntity<Map<String, String>> devtoolsPing() {
-        return ResponseEntity.ok(Map.of("version", "v2"));
+        return ResponseEntity.ok(Map.of("version", "v1"));
     }
 
-    @GetMapping("/devtools/ping2")
-    public ResponseEntity<Map<String, String>> devtoolsPing2() {
-        return ResponseEntity.ok(Map.of("message", "pong"));
-    }
 }
