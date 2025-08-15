@@ -1,6 +1,6 @@
-# Spring Boot Todo Application with Cloud Foundry Hot Swap
+# Spring Boot Todo Application with DevTools Hot Swap
 
-A comprehensive Spring Boot 3.5.4 application featuring full CRUD operations for todo management, complete with Cloud Foundry deployment and hot swap development capabilities.
+A comprehensive Spring Boot 3.5.4 application featuring full CRUD operations for todo management, complete with Cloud Foundry deployment and Spring DevTools hot swap development capabilities.
 
 ## 🚀 Features
 
@@ -16,12 +16,12 @@ A comprehensive Spring Boot 3.5.4 application featuring full CRUD operations for
 - ✅ **Security Review** passed with no vulnerabilities
 
 ### 🔥 Hot Swap Development
-- ⚡ **5-10 second** code change cycle (vs minutes for full redeploy)
-- 🔄 **Automatic file sync** from local machine to Cloud Foundry container
-- 📁 **Multi-file support**: Java classes, resources, static files
+- ⚡ **10-15 second** code change cycle (vs minutes for full redeploy)
+- 🔄 **Automatic class upload** using Spring DevTools RemoteSpringApplication
+- 📁 **Java class file support** with delta uploads
 - 👀 **File watching** with automatic compilation
-- 🔒 **Secure sync** over CF SSH tunnels
-- 📦 **No CF plugins required** - uses native rsync and cf CLI
+- 🔒 **Secure communication** with DevTools remote secret
+- 📦 **No CF plugins required** - uses native Spring Boot DevTools
 
 ## 🏗️ Architecture
 
@@ -29,20 +29,20 @@ A comprehensive Spring Boot 3.5.4 application featuring full CRUD operations for
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Local Development                         │
 ├─────────────────────────────────────────────────────────────────┤
-│  src/main/java/           │  File Watcher    │  Remote Client    │
-│  src/main/resources/      │  (fswatch)       │  (DevTools)       │
-│  └── Auto-compile ────────┼──► Auto-sync ────┼──► Auto-restart   │
+│  src/main/java/           │  File Watcher    │  RemoteSpring     │
+│  target/classes/          │  (fswatch)       │  Application      │
+│  └── Auto-compile ────────┼──► Auto-upload ──┼──► Auto-restart   │
 └─────────────────────────────────────────────────────────────────┘
                                     │                    │
-                               rsync over           HTTP over
-                               CF SSH tunnel        secure tunnel
+                               File changes         HTTP/DevTools
+                               detection            protocol
                                     │                    │
 ┌─────────────────────────────────────────────────────────────────┐
 │                      Cloud Foundry Container                    │
 ├─────────────────────────────────────────────────────────────────┤
-│  /home/vcap/app/          │  File System     │  Spring Boot App  │
-│  BOOT-INF/classes/        │  (live files)    │  + DevTools       │
-│  └── Updated files ───────┼──► Detected ─────┼──► Restart        │
+│  BOOT-INF/classes/        │  DevTools        │  Spring Boot App  │
+│  /tmp/spring-devtools/    │  Endpoint        │  + DevTools       │
+│  └── Class updates ───────┼──► Received ─────┼──► Context Restart │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -79,32 +79,26 @@ cf push
 
 ### 🔥 Hot Swap Development
 ```bash
-# One-time setup (builds, deploys, configures everything)
-./scripts/setup-hot-swap.sh
+# Start hot swap development (after initial cf push)
+./scripts/hotswap.sh
 
-# Start development mode
-./scripts/watch-and-sync.sh
+# Make code changes in your IDE, then:
+mvn compile
 
-# Now make code changes and see them live in 5-10 seconds!
+# Wait 10-15 seconds - changes are live on Cloud Foundry!
 ```
 
-**Note:** Spring Boot 3.x removed `RemoteSpringApplication`. The file sync approach provides superior performance and reliability.
+**Note:** Uses Spring Boot DevTools RemoteSpringApplication for reliable hot swap functionality.
 
 ## 🛠️ Development Scripts
 
 | Script | Purpose | Usage |
 |--------|---------|-------|
-| `setup-hot-swap.sh` | Complete hot swap setup | `./scripts/setup-hot-swap.sh [app-name]` |
-| `start-remote-client.sh` | Start DevTools remote client | `./scripts/start-remote-client.sh [app-name]` |
-| `watch-and-sync.sh` | Auto-watch and sync files | `./scripts/watch-and-sync.sh [app-name]` |
-| `sync-classes.sh` | Manual class sync | `./scripts/sync-classes.sh [app-name]` |
-| `sync-resources.sh` | Manual resource sync | `./scripts/sync-resources.sh [app-name]` |
-| `cf-rsync.sh` | Low-level file sync | `./scripts/cf-rsync.sh <app> <local> <remote>` |
+| `hotswap.sh` | Start DevTools hot swap client | `./scripts/hotswap.sh [app-name]` |
 
 ## 📚 Documentation
 
-- **[HOT-SWAP-GUIDE.md](./HOT-SWAP-GUIDE.md)** - Complete hot swap development guide
-- **[DEPLOY.md](./DEPLOY.md)** - Cloud Foundry deployment instructions
+- **[HOT-SWAP-README.md](./HOT-SWAP-README.md)** - Hot swap development guide
 - **[todo.md](./todo.md)** - Development implementation summary
 - **[evidence/](./evidence/)** - Testing results and security review
 
@@ -117,7 +111,6 @@ cf push
 
 ### For Hot Swap Development
 - All standard prerequisites
-- rsync (usually pre-installed)
 - File watcher: `fswatch` (macOS) or `inotify-tools` (Linux)
 
 ## 🏃‍♂️ Development Workflow
@@ -131,17 +124,17 @@ cf push
 
 ### With Hot Swap 🔥
 1. Make changes locally
-2. Save files (auto-detected)
-3. Auto-compile and sync (3s)
-4. Auto-restart (5s)
-5. **Total: 5-10 seconds per change**
+2. Compile: `mvn compile` (auto-detected by file watcher)
+3. Auto-upload class changes (5s)
+4. Auto-restart application context (5s)
+5. **Total: 10-15 seconds per change**
 
 ## 📊 Performance Comparison
 
 | Method | Build Time | Deploy Time | Change Cycle | Best For |
 |--------|------------|-------------|--------------|----------|
 | Standard cf push | 30-60s | 60-120s | 2-5 min | Production, major changes |
-| **Hot Swap** | 1-3s | 0s | **5-10s** | Development, quick iterations |
+| **Hot Swap** | 3-5s | 0s | **10-15s** | Development, quick iterations |
 
 ## 🔒 Security
 
@@ -149,8 +142,8 @@ cf push
 - ✅ **SQL injection protection** via JPA parameterized queries  
 - ✅ **XSS prevention** through JSON API responses
 - ✅ **No sensitive data exposure** in logs or responses
-- ✅ **Secure hot swap** via encrypted CF SSH tunnels
-- ✅ **DevTools authentication** with remote secrets
+- ✅ **Secure hot swap** via DevTools remote secret authentication
+- ✅ **DevTools communication** over HTTPS
 
 ## 🧪 Testing
 
@@ -165,7 +158,6 @@ cf push
 ```
 ├── src/main/java/com/example/todoapp/
 │   ├── TodoAppApplication.java      # Main application
-│   ├── RemoteDevClient.java         # Hot swap remote client
 │   ├── controller/TodoController.java
 │   ├── service/TodoService.java
 │   ├── repository/TodoRepository.java
@@ -173,10 +165,11 @@ cf push
 ├── src/main/resources/
 │   ├── application.yml              # Default configuration
 │   └── application-cloud.yml       # Cloud Foundry configuration
-├── scripts/                         # Hot swap development scripts
+├── scripts/
+│   └── hotswap.sh                   # Hot swap development script
 ├── evidence/                        # Testing and security evidence
 ├── manifest.yml                     # Cloud Foundry manifest
-└── HOT-SWAP-GUIDE.md               # Complete hot swap documentation
+└── HOT-SWAP-README.md              # Hot swap documentation
 ```
 
 ## 🎯 Use Cases
@@ -211,6 +204,6 @@ This project demonstrates modern Spring Boot development with Cloud Foundry hot 
 **🔥 Ready to experience hot swap development?**
 
 ```bash
-./scripts/setup-hot-swap.sh
+./scripts/hotswap.sh
 # Then start coding with instant cloud feedback!
 ```
